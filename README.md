@@ -23,6 +23,12 @@ Hosted on AWS: the FastAPI backend runs on Lambda and the web page is served by 
 - GitHub Actions workflow for publishing Docker images to GHCR.
 - Static web page and AWS Lambda deployment for a low-cost live demo.
 
+## Architecture
+
+![ProjectPilot AI architecture](docs/architecture.png)
+
+Autonomous project-building agent: a LangGraph workflow turns an idea into a runnable starter repo.
+
 ## Tech Stack
 
 - Python 3.11
