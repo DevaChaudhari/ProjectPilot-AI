@@ -4,18 +4,21 @@ __pycache__/
 *.pyo
 *.log
 *.err
+.pytest_cache/
 
-# Virtual env
+# Virtual environments
 .venv/
 venv/
 
 # Environment variables
 .env
 
-# Outputs
+# Generated output
 outputs/
 backend/artifacts/
 
-# OS files
+# Editors and OS
+.vs/
+.vscode/
 .DS_Store
 Thumbs.db

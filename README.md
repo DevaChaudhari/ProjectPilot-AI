@@ -4,6 +4,12 @@ OmniAgent is a full-stack AI project-building agent created by **Devendra Chaudh
 
 The application includes a FastAPI backend, a Streamlit frontend, Docker support, Kubernetes manifests, and a GitHub Actions workflow for publishing container images to GitHub Container Registry.
 
+## Live Demo
+
+[https://main.d12chaw25652ip.amplifyapp.com](https://main.d12chaw25652ip.amplifyapp.com)
+
+Hosted on AWS: the FastAPI backend runs on Lambda and the web page is served by Amplify Hosting.
+
 ## Features
 
 - Generate runnable starter projects from a project name, description, and tech stack.
@@ -15,6 +21,7 @@ The application includes a FastAPI backend, a Streamlit frontend, Docker support
 - Docker Compose setup for local containerized development.
 - Kubernetes manifests for frontend and backend deployment.
 - GitHub Actions workflow for publishing Docker images to GHCR.
+- Static web page and AWS Lambda deployment for a low-cost live demo.
 
 ## Tech Stack
 
@@ -33,39 +40,46 @@ The application includes a FastAPI backend, a Streamlit frontend, Docker support
 
 ```text
 .
+|-- .devcontainer/
+|   `-- devcontainer.json
 |-- .github/
 |   `-- workflows/
 |       `-- docker-images.yml
-|-- omniagent/
-|   |-- backend/
-|   |   |-- app/
-|   |   |   |-- routes/
-|   |   |   |-- schemas/
-|   |   |   |-- services/
-|   |   |   |-- tools/
-|   |   |   `-- main.py
-|   |   |-- artifacts/
-|   |   |-- .env.example
-|   |   `-- requirements.txt
-|   |-- frontend/
-|   |   |-- UI.py
-|   |   `-- requirements.txt
-|   |-- Docker/
-|   |   |-- backend/
-|   |   |   `-- Dockerfile
-|   |   |-- frontend/
-|   |   |   `-- Dockerfile
-|   |   `-- Docker-compose.yml
-|   |-- K8s/
-|   |   |-- backend-deployment.yaml
-|   |   |-- backend-service.yaml
-|   |   |-- frontend-deployment.yaml
-|   |   |-- frontend-service.yaml
-|   |   |-- kustomization.yaml
-|   |   |-- namespace.yaml
-|   |   `-- README.md
-|   |-- .dockerignore
-|   `-- .gitignore
+|-- backend/                        FastAPI service
+|   |-- app/
+|   |   |-- routes/                 API endpoints
+|   |   |-- schemas/                Request and response models
+|   |   |-- services/               LangGraph workflow and project builder
+|   |   |-- tools/                  Project file and GitHub tools
+|   |   `-- main.py
+|   |-- .env.example
+|   |-- Dockerfile
+|   |-- Dockerfile.lambda           AWS Lambda container image
+|   `-- requirements.txt
+|-- frontend/                       Streamlit interface
+|   |-- streamlit_app.py
+|   |-- Dockerfile
+|   `-- requirements.txt
+|-- web/                            Static web page used by the AWS deployment
+|   |-- index.html
+|   |-- style.css
+|   |-- app.js
+|   `-- config.js
+|-- deploy/
+|   `-- aws/
+|       |-- template.yaml           CloudFormation: Lambda, Function URL, Amplify
+|       `-- deploy.sh               One-command deployment
+|-- k8s/
+|   |-- backend-deployment.yaml
+|   |-- backend-service.yaml
+|   |-- frontend-deployment.yaml
+|   |-- frontend-service.yaml
+|   |-- kustomization.yaml
+|   |-- namespace.yaml
+|   `-- README.md
+|-- docker-compose.yml
+|-- .dockerignore
+|-- .gitignore
 `-- README.md
 ```
 
@@ -101,11 +115,7 @@ For GitHub repository upload, use a token with repository write permissions. For
 
 ## Local Development
 
-From the repository root:
-
-```powershell
-cd omniagent
-```
+Run all commands from the repository root.
 
 ### Backend
 
@@ -128,12 +138,12 @@ http://localhost:8000
 Open a second terminal:
 
 ```powershell
-cd omniagent\frontend
+cd frontend
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 $env:BACKEND_HOST="http://127.0.0.1:8000"
-streamlit run UI.py --server.port 8501
+streamlit run streamlit_app.py --server.port 8501
 ```
 
 Frontend URL:
@@ -190,7 +200,7 @@ Example request:
 ```json
 {
   "project_name": "Healthcare Chatbot",
-  "project_path": "path/to/generated/project",
+  "project_description": "Build a chatbot for healthcare FAQs.",
   "github_link": "https://github.com/username/repo-name",
   "github_token": "github_token_here",
   "repo_name": "healthcare-chatbot"
@@ -202,8 +212,7 @@ Example request:
 Run the full application with Docker Compose:
 
 ```powershell
-cd omniagent
-docker compose -f Docker/Docker-compose.yml up --build
+docker compose up --build
 ```
 
 Services:
@@ -214,7 +223,7 @@ Services:
 Stop the stack:
 
 ```powershell
-docker compose -f Docker/Docker-compose.yml down
+docker compose down
 ```
 
 ## Kubernetes
@@ -222,15 +231,14 @@ docker compose -f Docker/Docker-compose.yml down
 Build images:
 
 ```powershell
-cd omniagent
-docker build -f Docker/backend/Dockerfile -t ghcr.io/devachaudhari/omniagent-backend:latest .
-docker build -f Docker/frontend/Dockerfile -t ghcr.io/devachaudhari/omniagent-frontend:devendra-branding .
+docker build -f backend/Dockerfile -t ghcr.io/devachaudhari/omniagent-backend:latest .
+docker build -f frontend/Dockerfile -t ghcr.io/devachaudhari/omniagent-frontend:devendra-branding .
 ```
 
 Deploy:
 
 ```powershell
-kubectl apply -k K8s
+kubectl apply -k k8s
 kubectl get pods -n omniagent
 kubectl get svc -n omniagent
 ```
@@ -263,8 +271,29 @@ kubectl logs -n omniagent deployment/omniagent-frontend
 Delete the deployment:
 
 ```powershell
-kubectl delete -k K8s
+kubectl delete -k k8s
 ```
+
+## AWS Deployment
+
+The backend and the static web page in `web/` can be deployed to AWS with one command. Nothing runs when the app is idle, so the cost stays close to zero.
+
+| Part     | AWS service                                   |
+|----------|-----------------------------------------------|
+| API      | Lambda (container image) with a Function URL  |
+| Web page | Amplify Hosting                               |
+| Image    | Elastic Container Registry                    |
+| Logs     | CloudWatch Logs                               |
+
+Requirements: AWS CLI (configured), Docker, Python and Git Bash on Windows.
+
+```bash
+./deploy/aws/deploy.sh
+```
+
+The script builds `backend/Dockerfile.lambda`, creates or updates the CloudFormation stack in `deploy/aws/template.yaml`, uploads `web/` to Amplify and prints the site and API addresses.
+
+On Lambda, generated projects are written to `/tmp` and returned in the API response as a zip, so nothing is stored between requests.
 
 ## Container Registry Deployment
 

@@ -1,15 +1,15 @@
 services:
   backend:
     build:
-      context: ..
-      dockerfile: Docker/backend/Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: omniagent-backend
     ports:
       - "8000:8000"
     environment:
       - PYTHONUNBUFFERED=1
     volumes:
-      - ../backend/artifacts:/app/artifacts
+      - ./backend/artifacts:/app/artifacts
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=3)"]
       interval: 30s
@@ -21,8 +21,8 @@ services:
 
   frontend:
     build:
-      context: ..
-      dockerfile: Docker/frontend/Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
     container_name: omniagent-frontend
     ports:
       - "8501:8501"

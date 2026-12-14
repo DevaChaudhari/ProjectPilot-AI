@@ -4,11 +4,11 @@ This folder contains Kubernetes manifests for the OmniAgent frontend and backend
 
 ## Build local images
 
-From `omniagent/`:
+From the repository root:
 
 ```powershell
-docker build -f Docker/backend/Dockerfile -t ghcr.io/devachaudhari/omniagent-backend:latest .
-docker build -f Docker/frontend/Dockerfile -t ghcr.io/devachaudhari/omniagent-frontend:devendra-branding .
+docker build -f backend/Dockerfile -t ghcr.io/devachaudhari/omniagent-backend:latest .
+docker build -f frontend/Dockerfile -t ghcr.io/devachaudhari/omniagent-frontend:devendra-branding .
 ```
 
 ## Push images to GitHub Container Registry
@@ -44,7 +44,7 @@ kubectl create secret docker-registry ghcr-secret `
 ## Deploy to Kubernetes
 
 ```powershell
-kubectl apply -k K8s
+kubectl apply -k k8s
 kubectl get pods -n omniagent
 kubectl get svc -n omniagent
 ```
@@ -72,5 +72,5 @@ kubectl logs -n omniagent deployment/omniagent-frontend
 ## Tear down
 
 ```powershell
-kubectl delete -k K8s
+kubectl delete -k k8s
 ```

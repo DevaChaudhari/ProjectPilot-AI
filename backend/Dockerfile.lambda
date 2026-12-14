@@ -1,0 +1,27 @@
+# Image for AWS Lambda: the FastAPI backend behind the AWS Lambda Web Adapter,
+# which turns Lambda invocations into normal HTTP requests to uvicorn.
+# Build from the repository root: docker build -f backend/Dockerfile.lambda .
+FROM python:3.11-slim
+
+# Lambda: the filesystem is read-only except /tmp, and the process does not run as root.
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOME=/tmp \
+    PROJECTS_DIR=/tmp/generated_projects \
+    PORT=8000 \
+    AWS_LWA_PORT=8000 \
+    AWS_LWA_READINESS_CHECK_PATH=/ \
+    AWS_LWA_ASYNC_INIT=true
+
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+
+WORKDIR /app
+
+COPY backend/requirements.txt .
+# The API does not use Streamlit; leaving it out keeps the image small.
+RUN grep -vi '^streamlit' requirements.txt > requirements-lambda.txt \
+    && pip install --no-cache-dir -r requirements-lambda.txt
+
+COPY backend/app ./app
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT}"]

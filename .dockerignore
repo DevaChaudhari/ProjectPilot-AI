@@ -8,3 +8,9 @@ venv/
 .git/
 *.md
 backend/artifacts/
+.github/
+.devcontainer/
+.vs/
+k8s/
+deploy/
+web/

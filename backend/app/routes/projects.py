@@ -1,3 +1,4 @@
+import base64
 import re
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from fastapi.responses import FileResponse
 from app.schemas.project import ProjectRequest, ProjectResponse, PushProjectRequest, PushProjectResponse
 from app.services.project_builder import build_project_response
 from app.tools.github_tool import create_repo_and_upload_project
-from app.tools.project_tool import PROJECTS_DIR
+from app.tools.project_tool import PROJECTS_DIR, create_project, slugify
 
 
 router = APIRouter()
@@ -30,19 +31,39 @@ def _suggest_repo_name(project_name: str) -> str:
     return slug or "ai-agent-project"
 
 
+def _build(req: ProjectRequest) -> dict:
+    result = build_project_response(req)
+    zip_path = result.get("zip_path")
+    if zip_path and Path(zip_path).is_file():
+        result["zip_base64"] = base64.b64encode(Path(zip_path).read_bytes()).decode("ascii")
+    return result
+
+
 @router.post("/build-project", response_model=ProjectResponse)
 def build_project(req: ProjectRequest):
     _validate_request(req)
-    return build_project_response(req)
+    return _build(req)
 
 
 @router.post("/push-project", response_model=PushProjectResponse)
 def push_project(req: PushProjectRequest):
+    # The folder is always derived from the project name, never taken from the client.
+    project_dir = PROJECTS_DIR / slugify(req.project_name)
+
+    if req.project_description and req.project_description.strip():
+        # Rebuild so the push matches this request even if the server restarted since the build
+        # (a new Lambda instance) or another user built a project with the same name.
+        built = create_project(req.project_name, req.project_description, req.tech_stack)
+        if not built["ok"]:
+            raise HTTPException(status_code=400, detail=built["message"])
+    elif not project_dir.is_dir():
+        raise HTTPException(status_code=404, detail="Generated project was not found. Build it again.")
+
     repo_name = (req.repo_name or "").strip() or _suggest_repo_name(req.project_name)
     github_result = create_repo_and_upload_project(
         repo_name=repo_name,
         github_username=req.github_link,
-        project_path=req.project_path,
+        project_path=str(project_dir),
         github_link=req.github_link,
         github_token=req.github_token,
     )
@@ -69,4 +90,4 @@ def download_project(zip_name: str):
 @router.post("/run", response_model=ProjectResponse)
 def run_legacy(req: ProjectRequest):
     _validate_request(req)
-    return build_project_response(req)
+    return _build(req)

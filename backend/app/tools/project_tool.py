@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -8,7 +9,11 @@ import zipfile
 from app.services.blueprint_generator import generate_blueprint
 
 
-PROJECTS_DIR = Path(__file__).resolve().parents[2] / "artifacts" / "generated_projects"
+# Set PROJECTS_DIR to move the output folder, e.g. /tmp/generated_projects on AWS Lambda.
+PROJECTS_DIR = Path(
+    os.getenv("PROJECTS_DIR")
+    or Path(__file__).resolve().parents[2] / "artifacts" / "generated_projects"
+)
 
 
 def slugify(value):

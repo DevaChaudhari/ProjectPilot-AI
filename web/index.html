@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProjectPilot AI by Devendra Chaudhari</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f6feb'/><text x='50' y='68' font-size='52' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'>PP</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div class="creator-badge"><span class="creator-dot"></span>Agent made by Devendra Chaudhari</div>
+      <h1>ProjectPilot AI</h1>
+      <p>
+        A personal AI project-building agent created by Devendra Chaudhari.
+        Turn a project idea into a runnable starter app, package it as a zip,
+        and push the generated files to GitHub when you are ready.
+      </p>
+    </header>
+
+    <div class="status-row">
+      <div class="status-card"><strong>1. Generate</strong><span>Describe the project and create a FastAPI plus Streamlit starter.</span></div>
+      <div class="status-card"><strong>2. Push</strong><span>Provide a GitHub link and token with write access, then upload.</span></div>
+      <div class="status-card"><strong>3. Review</strong><span>Review and make changes directly on GitHub as needed.</span></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button id="tab-build" role="tab" aria-selected="true" aria-controls="panel-build" type="button">Build project</button>
+      <button id="tab-push" role="tab" aria-selected="false" aria-controls="panel-push" type="button">Push to GitHub</button>
+    </div>
+
+    <section id="panel-build" role="tabpanel" aria-labelledby="tab-build">
+      <form id="build-form">
+        <div class="two-col">
+          <div>
+            <label for="project-name">Project name</label>
+            <input id="project-name" type="text" required maxlength="120" placeholder="Example: Healthcare Chatbot">
+          </div>
+          <div>
+            <label for="tech-stack">Tech stack</label>
+            <input id="tech-stack" type="text" maxlength="300" value="FastAPI + Streamlit + Python">
+          </div>
+        </div>
+        <label for="project-description">Project description</label>
+        <textarea id="project-description" required maxlength="4000" rows="6"
+          placeholder="Example: Build a chatbot where users ask healthcare FAQs and receive simple, structured guidance with next steps."></textarea>
+        <button id="build-button" class="primary" type="submit">Generate project</button>
+      </form>
+
+      <p id="build-message" class="message" hidden></p>
+
+      <div id="build-result" hidden>
+        <h2>Latest generated project</h2>
+        <p class="message info">Your codebase is ready now. Review it, and make changes accordingly.</p>
+        <pre id="result-text" class="result-box"></pre>
+
+        <h3>Agent activity</h3>
+        <ul id="actions"></ul>
+
+        <h3>Generated files</h3>
+        <ul id="files" class="file-list"></ul>
+
+        <div class="two-col">
+          <button id="download-zip" class="primary" type="button">Download project zip</button>
+          <button id="download-response" class="primary" type="button">Download agent response</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-push" role="tabpanel" aria-labelledby="tab-push" hidden>
+      <p id="push-ready" class="message info">Generate a project first. The push form will use the latest generated project.</p>
+
+      <form id="push-form">
+        <label for="github-link">GitHub profile, username, or repo URL</label>
+        <input id="github-link" type="text" required maxlength="300" autocomplete="off"
+               placeholder="Example: https://github.com/username/repo-name">
+        <p class="hint">Use a repo URL to push to that repo name, or a profile/username to let the agent create a repo name.</p>
+
+        <label for="github-token">GitHub access token</label>
+        <input id="github-token" type="password" required maxlength="500" autocomplete="off">
+        <p class="hint">The backend uses this token only for this push request and does not save it.</p>
+
+        <label for="repo-name">Repository name override</label>
+        <input id="repo-name" type="text" maxlength="100" placeholder="Optional: leave empty for automatic naming">
+
+        <details open>
+          <summary>How to create the GitHub access token</summary>
+          <ul>
+            <li>Use a token from the same GitHub account that owns the target repo.</li>
+            <li>For a fine-grained token, choose the target repository and set <code>Contents</code> to <code>Read and write</code>.</li>
+            <li>If the agent should create a new repo, use all repositories access with the needed repository permissions, or use a classic token.</li>
+            <li>For a classic token, enable the <code>repo</code> scope.</li>
+          </ul>
+        </details>
+
+        <button id="push-button" class="primary" type="submit">Push to GitHub</button>
+      </form>
+
+      <p id="push-message" class="message" hidden></p>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
