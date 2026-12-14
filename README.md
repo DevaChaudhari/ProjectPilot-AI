@@ -1,6 +1,6 @@
-# OmniAgent AI Autonomous Multi-Agent System
+# ProjectPilot AI: Autonomous Multi-Agent System
 
-OmniAgent is a full-stack AI project-building agent created by **Devendra Chaudhari**. It takes a project idea, generates a runnable starter application, packages the output as a zip file, and can push the generated project to GitHub.
+ProjectPilot AI (codename OmniAgent) is a full-stack AI project-building agent created by **Devendra Chaudhari**. It takes a project idea, generates a runnable starter application, packages the output as a zip file, and can push the generated project to GitHub.
 
 The application includes a FastAPI backend, a Streamlit frontend, Docker support, Kubernetes manifests, and a GitHub Actions workflow for publishing container images to GitHub Container Registry.
 
