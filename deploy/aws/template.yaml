@@ -14,6 +14,11 @@ Parameters:
     MinValue: 256
     MaxValue: 10240
     Description: MB of memory. More memory also gives more CPU.
+  GoogleApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Optional Gemini API key (Google AI Studio free tier). Empty means heuristic blueprints only.
 
 Resources:
   # The static page in web/. Files are uploaded by deploy.sh (manual deployment, no repo link).
@@ -76,6 +81,7 @@ Resources:
         Variables:
           # Only the Amplify site may call the API from a browser.
           ALLOWED_ORIGINS: !Sub "https://main.${Site.DefaultDomain}"
+          GOOGLE_API_KEY: !Ref GoogleApiKey
 
   FunctionUrl:
     Type: AWS::Lambda::Url

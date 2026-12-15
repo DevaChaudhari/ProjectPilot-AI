@@ -1,10 +1,14 @@
 import json
+import os
 import re
 
 import requests
 
 
-OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
+# Gemini on the Google AI Studio free tier. Without GOOGLE_API_KEY the generator
+# uses the built-in heuristic blueprint only.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
 def _slug_to_title(value):
@@ -183,7 +187,7 @@ def _heuristic_blueprint(project_name, project_description, tech_stack):
     }
 
 
-def _ask_ollama_for_blueprint(project_name, project_description, tech_stack):
+def _ask_gemini_for_blueprint(project_name, project_description, tech_stack):
     prompt = f"""
 You are helping generate a runnable starter application.
 
@@ -210,22 +214,25 @@ Return only valid JSON with this shape:
 }}
 """
 
-    session = requests.Session()
-    session.trust_env = False
-    response = session.post(
-        OLLAMA_URL,
+    api_key = (os.getenv("GOOGLE_API_KEY") or "").strip()
+    if not api_key:
+        raise ValueError("GOOGLE_API_KEY is not set")
+
+    response = requests.post(
+        GEMINI_URL.format(model=GEMINI_MODEL),
+        headers={"x-goog-api-key": api_key},
         json={
-            "model": "llama3:8b",
-            "prompt": prompt,
-            "stream": False,
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4},
         },
-        timeout=60,
+        timeout=30,
     )
     response.raise_for_status()
-    raw = response.json().get("response", "")
+    parts = response.json()["candidates"][0]["content"]["parts"]
+    raw = "".join(part.get("text", "") for part in parts)
     match = re.search(r"\{.*\}", raw, re.DOTALL)
     if not match:
-        raise ValueError("Ollama did not return JSON")
+        raise ValueError("Gemini did not return JSON")
     return json.loads(match.group())
 
 
@@ -233,7 +240,7 @@ def generate_blueprint(project_name, project_description, tech_stack):
     blueprint = _heuristic_blueprint(project_name, project_description, tech_stack)
 
     try:
-        llm_blueprint = _ask_ollama_for_blueprint(project_name, project_description, tech_stack)
+        llm_blueprint = _ask_gemini_for_blueprint(project_name, project_description, tech_stack)
         blueprint.update({
             "tagline": llm_blueprint.get("tagline") or blueprint["tagline"],
             "app_type": llm_blueprint.get("app_type") or blueprint["app_type"],

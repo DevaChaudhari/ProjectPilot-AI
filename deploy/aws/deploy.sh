@@ -4,6 +4,7 @@
 #
 # Usage: ./deploy/aws/deploy.sh
 # Optional: AWS_REGION (default ap-southeast-2), STACK_NAME, MEMORY_SIZE (MB, default 512),
+#           GOOGLE_API_KEY (free Gemini key; without it blueprints are heuristic only),
 #           SKIP_BACKEND=1 (upload only the web page), PYTHON (default python)
 set -euo pipefail
 
@@ -51,7 +52,8 @@ if [ -z "${SKIP_BACKEND:-}" ]; then
     --no-fail-on-empty-changeset \
     --parameter-overrides \
       ImageUri="$IMAGE_URI" \
-      MemorySize="${MEMORY_SIZE:-512}"
+      MemorySize="${MEMORY_SIZE:-512}" \
+      GoogleApiKey="${GOOGLE_API_KEY:-}"
 fi
 
 API_URL="$(stack_output ApiUrl)"; API_URL="${API_URL%/}"

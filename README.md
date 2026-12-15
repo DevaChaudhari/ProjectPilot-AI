@@ -168,6 +168,12 @@ GITHUB_TOKEN=your_optional_github_personal_access_token
 
 Normal users can enter their GitHub token directly in the Streamlit UI. The token is used for the push request and is not saved by the app.
 
+An optional free Gemini API key (Google AI Studio, no billing account needed) lets the LLM draft the project blueprint:
+
+```text
+GOOGLE_API_KEY=your_optional_gemini_api_key
+```
+
 ## API Endpoints
 
 ### Health Check
@@ -349,7 +355,7 @@ After pushing to GitHub, open the repository's **Actions** tab and check `Build 
 - Docker Compose sets `BACKEND_HOST=http://backend:8000`.
 - Kubernetes sets `BACKEND_HOST=http://omniagent-backend:8000`.
 - Generated artifacts are stored under `backend/artifacts`.
-- The optional Ollama integration is used only when available; the project generator falls back to deterministic blueprint generation if Ollama is not running.
+- The optional Gemini integration (Google AI Studio free tier) is used only when `GOOGLE_API_KEY` is set; the project generator falls back to deterministic blueprint generation without it or when the request fails.
 
 ## Author
 
